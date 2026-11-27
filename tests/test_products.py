@@ -46,7 +46,7 @@ class ProductCreationTest(unittest.TestCase):
         product = {'name': 'Pear', 'category': 'Food', 'price': 2.0}
 
         for headers, message in (
-            ({}, 'Unauthorized acces token not found'),
+            ({}, 'Unauthorized access token not found'),
             ({'Authorization': 'invalid'}, 'Unauthorized invalid token'),
         ):
             with self.subTest(headers=headers):

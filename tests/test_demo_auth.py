@@ -8,8 +8,8 @@ from app import app
 
 class DemoAuthTest(unittest.TestCase):
     routes = {
-        '/products': 'Unauthorized acces token not found',
-        '/categories': 'Unauthorized acces token not found',
+        '/products': 'Unauthorized access token not found',
+        '/categories': 'Unauthorized access token not found',
         '/favorites': 'Unauthorized access token not found',
     }
 
@@ -51,6 +51,24 @@ class DemoAuthTest(unittest.TestCase):
                     response = self.client.get(route, headers=headers)
                     self.assertEqual(response.status_code, 401)
                     self.assertEqual(response.get_json(), {'message': message})
+                    self.assert_stores_unchanged()
+
+    def test_additional_protected_writes_reject_unauthorized_requests(self):
+        for method, route, payload in (
+            ('POST', '/categories', {'name': 'Food'}),
+            ('DELETE', '/categories', {'name': 'Food'}),
+            ('POST', '/favorites', {'user_id': 7, 'product_id': 1}),
+            ('DELETE', '/favorites', {'user_id': 7, 'product_id': 1}),
+        ):
+            for headers, message in (
+                ({}, 'Unauthorized access token not found'),
+                ({'Authorization': 'invalid'}, 'Unauthorized invalid token'),
+            ):
+                with self.subTest(method=method, route=route, headers=headers):
+                    response = self.client.open(route, method=method, headers=headers, json=payload)
+                    self.assertEqual((response.status_code, response.get_json()), (
+                        401, {'message': message},
+                    ))
                     self.assert_stores_unchanged()
 
     def test_login_still_rejects_invalid_credentials(self):

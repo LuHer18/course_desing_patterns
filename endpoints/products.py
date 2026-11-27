@@ -7,7 +7,7 @@ class ProductsResource(Resource):
     def __init__(self):
         self.repository = ProductRepository()
 
-    @require_demo_token(missing_token_message='Unauthorized acces token not found')
+    @require_demo_token
     def get(self, product_id=None):
         category_filter = request.args.get('category')
 
@@ -23,7 +23,7 @@ class ProductsResource(Resource):
 
         return self.repository.list_all()
 
-    @require_demo_token(missing_token_message='Unauthorized acces token not found')
+    @require_demo_token
     def post(self):
         parser = reqparse.RequestParser()
         parser.add_argument('name', type=str, required=True, help='Name of the product')

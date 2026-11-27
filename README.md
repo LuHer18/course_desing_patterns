@@ -52,9 +52,10 @@ prefix). Issuance and validation both use `DEMO_AUTH_TOKEN` in
 `utils/auth_config.py` so they cannot drift independently. The fixed token is
 for this exercise only; it is not safe for production authentication.
 
-`GET /products`, `GET /favorites`, and `POST /products` use `require_demo_token`
-to check the header before running the handler. The existing GET responses are
-unchanged, including the different wording when the header is missing.
+All methods on products, categories, and favorites use `require_demo_token`.
+A missing token returns `401` with `Unauthorized access token not found`; an
+invalid token returns `401` with `Unauthorized invalid token`. `POST /auth`
+issues the token and does not require one.
 
 Run the regression tests from the repository root with the virtual environment
 active. They cover demo authentication and verify that a successful
