@@ -61,8 +61,8 @@ responses, including the different wording when the header is missing.
 
 Run the regression tests from the repository root with the virtual environment
 active. They cover demo authentication and verify that a successful
-`POST /products` adds exactly one catalog entry and a successful
-`POST /favorites` persists exactly one favorite:
+`POST` to `/products`, `/favorites`, or `/categories` persists exactly one
+record:
 
 ```bash
 python -B -m unittest discover -s tests -v

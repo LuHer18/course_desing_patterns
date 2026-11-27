@@ -56,9 +56,7 @@ class CategoriesResource(Resource):
                 'name': new_category_name
         }
 
-        categories.append(new_category)
-        self.categories_data = categories
-        
+        # Let the database insert and persist the category to avoid a duplicate.
         self.db.add_category(new_category)
 
         return {'message': 'Category added successfully'}, 201
