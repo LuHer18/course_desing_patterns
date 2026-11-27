@@ -29,8 +29,8 @@ class ProductsResource(Resource):
               
         return self.products
 
+    @require_demo_token(missing_token_message='Unauthorized acces token not found')
     def post(self):
-        token = request.headers.get('Authorization')
         parser = reqparse.RequestParser()
         parser.add_argument('name', type=str, required=True, help='Name of the product')
         parser.add_argument('category', type=str, required=True, help='Category of the product')
