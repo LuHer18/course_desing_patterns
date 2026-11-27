@@ -55,6 +55,10 @@ for this exercise only; it is not safe for production authentication.
 This change does not add authorization to any method. In particular, the current
 `POST /products` implementation reads the header but does not validate it.
 
+`GET /products` and `GET /favorites` use `require_demo_token` to check the
+header before running the handler. The decorator preserves the existing `401`
+responses, including the different wording when the header is missing.
+
 Run the regression tests from the repository root with the virtual environment
 active. They cover demo authentication and verify that one successful
 `POST /products` adds exactly one entry to the catalog:

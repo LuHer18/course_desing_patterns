@@ -1,11 +1,8 @@
 from flask_restful import Resource, reqparse
 import json
 from flask import request
-from utils.auth_config import DEMO_AUTH_TOKEN
+from utils.auth_decorators import require_demo_token
 from utils.database_connection import DatabaseConnection
-
-def is_valid_token(token):
-    return token == DEMO_AUTH_TOKEN
 
 class ProductsResource(Resource):
     def __init__(self):
@@ -14,18 +11,10 @@ class ProductsResource(Resource):
         self.db.connect()
 
         self.products = self.db.get_products()
-        self.parser = reqparse.RequestParser()
         
+    @require_demo_token(missing_token_message='Unauthorized acces token not found')
     def get(self, product_id=None):
-        args = self.parser.parse_args()
-        token = request.headers.get('Authorization')
         category_filter = request.args.get('category')
-      
-        if not token:
-            return { 'message': 'Unauthorized acces token not found'}, 401
-
-        if not is_valid_token(token):
-           return { 'message': 'Unauthorized invalid token'}, 401
 
         if category_filter:
             filtered_products = [p for p in self.products if p['category'].lower() == category_filter.lower()]

@@ -2,6 +2,7 @@ from flask_restful import Resource, reqparse
 import json
 from flask import request
 from utils.auth_config import DEMO_AUTH_TOKEN
+from utils.auth_decorators import require_demo_token
 from utils.database_connection import DatabaseConnection
 
 def is_valid_token(token):
@@ -15,15 +16,8 @@ class FavoritesResource(Resource):
 
         self.favorites = self.db.get_favorites()
 
+    @require_demo_token(missing_token_message='Unauthorized access token not found')
     def get(self):
-        token = request.headers.get('Authorization')
-        
-        if not token:
-            return {'message': 'Unauthorized access token not found'}, 401
-
-        if not is_valid_token(token):
-            return {'message': 'Unauthorized invalid token'}, 401
-
         return self.db.get_favorites(), 200
 
     def post(self):
