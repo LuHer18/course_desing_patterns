@@ -151,3 +151,13 @@ python -B -m unittest discover -s tests -v
          }
      }
      ```
+
+4. **Favorites**
+
+   - **Delete Favorite**
+     `DELETE /favorites` requires the demo token in the `Authorization` header
+     and integer `user_id` and `product_id` parameters (for example, send
+     `{"user_id": 7, "product_id": 1}` as JSON). It removes all entries matching
+     both IDs and returns `200` with `{"message": "Product removed from favorites"}`,
+     even when no entry matches or the store is missing. In those cases it leaves
+     the store unchanged. A null ID returns `400` without changing the store.

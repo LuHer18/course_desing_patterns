@@ -72,6 +72,24 @@ class DatabaseConnection:
         else:
             print("Error: something went wrong adding the favorite product")
 
+    def remove_favorite(self, user_id, product_id):
+        favorites = self.get_favorites()
+        remaining = [
+            favorite for favorite in favorites
+            if not (isinstance(favorite, dict) and favorite.get('user_id') == user_id
+                    and favorite.get('product_id') == product_id)
+        ]
+        if len(remaining) == len(favorites):
+            return
+
+        try:
+            with open(self.json_file_path, 'r+') as json_file:
+                self.data['favorites'] = remaining
+                json.dump(self.data, json_file, indent=4)
+                json_file.truncate()
+        except FileNotFoundError:
+            return
+
 
 
 

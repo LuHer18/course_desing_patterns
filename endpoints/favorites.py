@@ -14,8 +14,6 @@ class FavoritesResource(Resource):
         self.db = DatabaseConnection('favorites.json')
         self.db.connect()
 
-        self.favorites = self.db.get_favorites()
-
     @require_demo_token(missing_token_message='Unauthorized access token not found')
     def get(self):
         return self.db.get_favorites(), 200
@@ -51,16 +49,14 @@ class FavoritesResource(Resource):
            return { 'message': 'Unauthorized invalid token'}, 401
 
         parser = reqparse.RequestParser()
-        parser.add_argument('user_id', type=int, required=True, help='User ID')
-        parser.add_argument('product_id', type=int, required=True, help='Product ID')
+        parser.add_argument('user_id', type=int, required=True, nullable=False, help='User ID')
+        parser.add_argument('product_id', type=int, required=True, nullable=False, help='Product ID')
 
         args = parser.parse_args()
         user_id = args['user_id']
         product_id = args['product_id']
 
-        # Encuentra y elimina el producto de favoritos
-        self.favorites = [favorite for favorite in self.favorites
-                          if not (favorite['user_id'] == user_id and favorite['product_id'] == product_id)]
-        self.db.save_favorites(self.favorites)
+        # Delete only favorites matching both IDs.
+        self.db.remove_favorite(user_id, product_id)
 
         return {'message': 'Product removed from favorites'}, 200
