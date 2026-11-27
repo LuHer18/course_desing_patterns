@@ -44,6 +44,24 @@ The following is a simple implementation of a REST API with poor coding practice
 
 Certainly, here are the improved and corrected steps for your API endpoints:
 
+## Demo authentication
+
+`POST /auth` expects a JSON body with `username` and `password`. Send the returned
+`token` as the raw `Authorization` header value on protected requests (no `Bearer`
+prefix). Issuance and validation both use `DEMO_AUTH_TOKEN` in
+`utils/auth_config.py` so they cannot drift independently. The fixed token is
+for this exercise only; it is not safe for production authentication.
+
+This change does not add authorization to any method. In particular, the current
+`POST /products` implementation reads the header but does not validate it.
+
+Run the authentication regression tests from the repository root with the virtual
+environment active:
+
+```bash
+python -B -m unittest discover -s tests -v
+```
+
 # Endpoints
 
 1. **Login**: Returns a fake token for authentication.
@@ -84,7 +102,6 @@ Certainly, here are the improved and corrected steps for your API endpoints:
      {
          "method": "POST",
          "path": "/products",
-         "authToken": "required",
          "body": {
              "name": "nameProduct",
              "category": "categoryProduct",

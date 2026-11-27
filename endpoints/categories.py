@@ -1,10 +1,11 @@
 from flask import Flask, request
 from flask_restful import Resource, Api, reqparse
 import json
+from utils.auth_config import DEMO_AUTH_TOKEN
 from utils.database_connection import DatabaseConnection
 
 def is_valid_token(token):
-    return token == 'abcd1234'
+    return token == DEMO_AUTH_TOKEN
 
 class CategoriesResource(Resource):
     def __init__(self):
