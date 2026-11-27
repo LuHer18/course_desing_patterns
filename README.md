@@ -65,6 +65,13 @@ record:
 python -B -m unittest discover -s tests -v
 ```
 
+## Product queries
+
+`ProductRepository` owns catalog reads (listing, looking up by ID, and filtering
+by category). `ProductsResource` still interprets route and query parameters
+and returns HTTP responses. The repository reads through the existing JSON
+connection. Product creation and the JSON format are unchanged.
+
 # Endpoints
 
 1. **Login**: Returns a fake token for authentication.

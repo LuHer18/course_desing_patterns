@@ -1,6 +1,7 @@
 from flask_restful import Resource, reqparse
 import json
 from flask import request
+from repositories.product_repository import ProductRepository
 from utils.auth_decorators import require_demo_token
 from utils.database_connection import DatabaseConnection
 
@@ -11,23 +12,23 @@ class ProductsResource(Resource):
         self.db.connect()
 
         self.products = self.db.get_products()
+        self.repository = ProductRepository(self.db)
         
     @require_demo_token(missing_token_message='Unauthorized acces token not found')
     def get(self, product_id=None):
         category_filter = request.args.get('category')
 
+        # Keep the existing precedence when both the route ID and filter are supplied.
         if category_filter:
-            filtered_products = [p for p in self.products if p['category'].lower() == category_filter.lower()]
-            return filtered_products 
-        
+            return self.repository.list_by_category(category_filter)
+
         if product_id is not None:
-            product = next((p for p in self.products if p['id'] == product_id), None)
-            if product is not None:
-                return product
-            else:
+            product = self.repository.find_by_id(product_id)
+            if product is None:
                 return {'message': 'Product not found'}, 404
-              
-        return self.products
+            return product
+
+        return self.repository.list_all()
 
     @require_demo_token(missing_token_message='Unauthorized acces token not found')
     def post(self):
