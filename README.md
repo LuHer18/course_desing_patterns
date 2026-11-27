@@ -128,6 +128,7 @@ python -B -m unittest discover -s tests -v
      ```
 
    - **Create Category**
+     An existing exact category name returns `400` (`Category already exists`).
      ```
      {
          "method": "POST",

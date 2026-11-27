@@ -47,8 +47,8 @@ class CategoriesResource(Resource):
         if not new_category_name:
             return {'message': 'Category name is required'}, 400
 
-        categories = self.categories_data
-        if new_category_name in categories:
+        # Compare names, not the stored category dictionaries.
+        if any(category['name'] == new_category_name for category in self.categories_data):
             return {'message': 'Category already exists'}, 400
 
         new_category = {
