@@ -72,6 +72,13 @@ python -B -m unittest discover -s tests -v
 repository assigns the existing sequential ID and uses the same JSON store;
 the API response and file format are unchanged.
 
+## Category repository
+
+`CategoryRepository` owns category lookup, exact-name checks, creation, and
+deletion through the existing JSON store. The HTTP resource keeps validation
+and response messages, including `400` for duplicates and `404` for missing
+categories.
+
 # Endpoints
 
 1. **Login**: Returns a fake token for authentication.

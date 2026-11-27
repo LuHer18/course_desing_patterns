@@ -1,19 +1,15 @@
 from flask import Flask, request
 from flask_restful import Resource, Api, reqparse
 import json
+from repositories.category_repository import CategoryRepository
 from utils.auth_config import DEMO_AUTH_TOKEN
-from utils.database_connection import DatabaseConnection
 
 def is_valid_token(token):
     return token == DEMO_AUTH_TOKEN
 
 class CategoriesResource(Resource):
     def __init__(self):
-
-        self.db = DatabaseConnection('db.json')
-        self.db.connect()
-
-        self.categories_data = self.db.get_categories()
+        self.repository = CategoryRepository()
         self.parser = reqparse.RequestParser()
 
     def get(self, category_id=None):
@@ -24,13 +20,13 @@ class CategoriesResource(Resource):
            return { 'message': 'Unauthorized invalid token'}, 401
 
         if category_id is not None:
-            category = next((p for p in self.categories_data if p['id'] == category_id), None)
+            category = self.repository.find_by_id(category_id)
             if category is not None:
                 return category
             else:
                 return {'message': 'Category not found'}, 404
-         
-        return self.categories_data 
+
+        return self.repository.list_all()
 
     def post(self):
         token = request.headers.get('Authorization')
@@ -47,17 +43,10 @@ class CategoriesResource(Resource):
         if not new_category_name:
             return {'message': 'Category name is required'}, 400
 
-        # Compare names, not the stored category dictionaries.
-        if any(category['name'] == new_category_name for category in self.categories_data):
+        if self.repository.exists_by_name(new_category_name):
             return {'message': 'Category already exists'}, 400
 
-        new_category = {
-                'id': len(self.categories_data) + 1,
-                'name': new_category_name
-        }
-
-        # Let the database insert and persist the category to avoid a duplicate.
-        self.db.add_category(new_category)
+        self.repository.create(new_category_name)
 
         return {'message': 'Category added successfully'}, 201
 
@@ -76,14 +65,7 @@ class CategoriesResource(Resource):
         if not category_name:
             return {'message': 'Category name is required'}, 400
 
-        category_to_remove = next((cat for cat in self.categories_data if cat["name"] == category_name), None)
-
-        if category_to_remove is None:
+        if not self.repository.delete_by_name(category_name):
             return {'message': 'Category not found'}, 404
-        else:
-            categories = [cat for cat in self.categories_data if cat["name"] != category_to_remove]
-            self.categories_data = categories
-            self.db.remove_category(category_name)
 
-            return {'message': 'Category removed successfully'}, 200
-
+        return {'message': 'Category removed successfully'}, 200

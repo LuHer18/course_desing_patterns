@@ -50,3 +50,24 @@ class CategoryCreationTest(unittest.TestCase):
         self.assertEqual((rejected.status_code, rejected.get_json(), after.status_code, after.get_json()), (
             400, {'message': 'Category already exists'}, 200, [{'id': 1, **payload}],
         ))
+
+
+class CategoryLookupTest(unittest.TestCase):
+    def test_get_category_by_id_found_and_missing(self):
+        previous_directory = Path.cwd()
+        directory = self.enterContext(TemporaryDirectory())
+        self.addCleanup(os.chdir, previous_directory)
+        os.chdir(directory)
+        Path('db.json').write_text(
+            '{"categories": [{"id": 3, "name": "Otra"}, {"id": 7, "name": "Pruebas"}]}',
+            encoding='utf-8',
+        )
+        client = app.test_client()
+        login = client.post('/auth', json={'username': 'student', 'password': 'desingp'})
+        self.assertEqual(login.status_code, 200)
+        headers = {'Authorization': login.get_json()['token']}
+
+        found = client.get('/categories/7', headers=headers)
+        self.assertEqual((found.status_code, found.get_json()), (200, {'id': 7, 'name': 'Pruebas'}))
+        missing = client.get('/categories/8', headers=headers)
+        self.assertEqual((missing.status_code, missing.get_json()), (404, {'message': 'Category not found'}))
