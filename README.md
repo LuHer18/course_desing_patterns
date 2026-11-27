@@ -65,12 +65,12 @@ record:
 python -B -m unittest discover -s tests -v
 ```
 
-## Product queries
+## Product repository
 
-`ProductRepository` owns catalog reads (listing, looking up by ID, and filtering
-by category). `ProductsResource` still interprets route and query parameters
-and returns HTTP responses. The repository reads through the existing JSON
-connection. Product creation and the JSON format are unchanged.
+`ProductRepository` owns listing, lookup, category filtering, and creation.
+`ProductsResource` validates HTTP input and chooses HTTP responses. The
+repository assigns the existing sequential ID and uses the same JSON store;
+the API response and file format are unchanged.
 
 # Endpoints
 

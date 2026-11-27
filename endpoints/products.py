@@ -1,19 +1,12 @@
 from flask_restful import Resource, reqparse
-import json
 from flask import request
 from repositories.product_repository import ProductRepository
 from utils.auth_decorators import require_demo_token
-from utils.database_connection import DatabaseConnection
 
 class ProductsResource(Resource):
     def __init__(self):
-       
-        self.db = DatabaseConnection('db.json')
-        self.db.connect()
+        self.repository = ProductRepository()
 
-        self.products = self.db.get_products()
-        self.repository = ProductRepository(self.db)
-        
     @require_demo_token(missing_token_message='Unauthorized acces token not found')
     def get(self, product_id=None):
         category_filter = request.args.get('category')
@@ -38,15 +31,7 @@ class ProductsResource(Resource):
         parser.add_argument('price', type=float, required=True, help='Price of the product')
 
         args = parser.parse_args()
-        new_product = {
-            'id': len(self.products) + 1,
-            'name': args['name'],
-            'category': args['category'],
-            'price': args['price']
-        }
-
-        # The database layer inserts into the shared list and persists it.
-        self.db.add_product(new_product)
+        new_product = self.repository.create(args['name'], args['category'], args['price'])
         return {'mensaje': 'Product added', 'product': new_product}, 201
 
 
