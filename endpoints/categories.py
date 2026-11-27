@@ -37,7 +37,6 @@ class CategoriesResource(Resource):
 
     @require_demo_token
     def delete(self):
-        args = self.parser.parse_args()
         self.parser.add_argument('name', type=str, required=True, help='Name of the category')
         args = self.parser.parse_args()
         category_name = args['name']
