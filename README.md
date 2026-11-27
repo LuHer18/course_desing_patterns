@@ -60,8 +60,9 @@ header before running the handler. The decorator preserves the existing `401`
 responses, including the different wording when the header is missing.
 
 Run the regression tests from the repository root with the virtual environment
-active. They cover demo authentication and verify that one successful
-`POST /products` adds exactly one entry to the catalog:
+active. They cover demo authentication and verify that a successful
+`POST /products` adds exactly one catalog entry and a successful
+`POST /favorites` persists exactly one favorite:
 
 ```bash
 python -B -m unittest discover -s tests -v

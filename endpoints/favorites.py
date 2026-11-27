@@ -38,7 +38,7 @@ class FavoritesResource(Resource):
             'product_id': args['product_id']
         }
 
-        self.favorites.append(new_favorite)
+        # Let the database insert and persist the favorite to avoid a duplicate.
         self.db.add_favorite(new_favorite)
         return {'message': 'Product added to favorites', 'favorite': new_favorite}, 201
 
