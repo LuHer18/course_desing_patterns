@@ -55,7 +55,7 @@ class ProductsResource(Resource):
             'price': args['price']
         }
 
-        self.products.append(new_product)
+        # The database layer inserts into the shared list and persists it.
         self.db.add_product(new_product)
         return {'mensaje': 'Product added', 'product': new_product}, 201
 
