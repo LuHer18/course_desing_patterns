@@ -79,6 +79,13 @@ deletion through the existing JSON store. The HTTP resource keeps validation
 and response messages, including `400` for duplicates and `404` for missing
 categories.
 
+## Favorite repository
+
+`FavoriteRepository` owns listing, creation, and deletion by user and product
+ID through the existing favorites store. The HTTP resource keeps authorization,
+request validation, and response messages. The JSON stores keep their existing
+formats.
+
 # Endpoints
 
 1. **Login**: Returns a fake token for authentication.
